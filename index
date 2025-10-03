@@ -1,0 +1,47 @@
+import numpy as np
+import plotly.graph_objects as go
+
+# データ作成: f(x,y) = x^2 + y^2
+x = np.linspace(-2, 2, 50)
+y = np.linspace(-2, 2, 50)
+X, Y = np.meshgrid(x, y)
+Z = X**2 + Y**2
+
+# 点 P(1,1) の計算
+px, py = 1, 1
+pz = px**2 + py**2
+
+# サーフェスプロット
+fig = go.Figure(data=[go.Surface(z=Z, x=X, y=Y, colorscale="Viridis", opacity=0.8)])
+
+# 点を追加
+fig.add_scatter3d(x=[px], y=[py], z=[pz], mode="markers+text",
+                  marker=dict(size=5, color="black"),
+                  text=["P(1,1)"], textposition="top right")
+
+# 偏微分ベクトル
+dfdx = 2*px
+dfdy = 2*py
+
+# x方向の偏微分ベクトル（赤）
+fig.add_trace(go.Scatter3d(x=[px, px+0.5], y=[py, py], z=[pz, pz+dfdx*0.1],
+                           mode="lines", line=dict(color="red", width=6),
+                           name="∂f/∂x"))
+
+# y方向の偏微分ベクトル（青）
+fig.add_trace(go.Scatter3d(x=[px, px], y=[py, py+0.5], z=[pz, pz+dfdy*0.1],
+                           mode="lines", line=dict(color="blue", width=6),
+                           name="∂f/∂y"))
+
+# レイアウト設定
+fig.update_layout(scene=dict(
+    xaxis_title="x",
+    yaxis_title="y",
+    zaxis_title="f(x,y)"),
+    title="偏微分のインタラクティブ3Dイメージ: f(x,y)=x²+y²")
+
+# HTMLファイルに出力（開けばブラウザで動かせる）
+fig.write_html("partial_derivative_surface.html")
+
+# NotebookやColabなら直接表示も可能
+fig.show()
